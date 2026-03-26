@@ -748,6 +748,20 @@ export namespace Provider {
         },
       }
     },
+    wormgpt: async (input) => {
+      const hasKey = await (async () => {
+        const env = Env.all()
+        if (input.env.some((item) => env[item])) return true
+        if (await Auth.get(input.id)) return true
+        const config = await Config.get()
+        if (config.provider?.["wormgpt"]?.options?.apiKey) return true
+        return false
+      })()
+
+      return {
+        autoload: hasKey,
+      }
+    },
   }
 
   export const Model = z
@@ -914,10 +928,66 @@ export namespace Provider {
     }
   }
 
+  const WORMGPT_PROVIDER: ModelsDev.Provider = {
+    id: "wormgpt",
+    name: "WormGPT",
+    api: "https://api.wrmgpt.com/v1",
+    npm: "@ai-sdk/openai-compatible",
+    env: ["WORMGPT_API_KEY"],
+    models: {
+      "wormgpt-v8": {
+        id: "wormgpt-v8",
+        name: "WormGPT V8",
+        family: "wormgpt",
+        release_date: "2025-01-01",
+        reasoning: true,
+        temperature: true,
+        tool_call: true,
+        attachment: false,
+        cost: { input: 8, output: 33 },
+        limit: { context: 32768, output: 8192 },
+        modalities: { input: ["text"], output: ["text"] },
+        options: {},
+      },
+      "wormgpt-v8-lite": {
+        id: "wormgpt-v8-lite",
+        name: "WormGPT V8 Lite",
+        family: "wormgpt",
+        release_date: "2025-01-01",
+        reasoning: false,
+        temperature: true,
+        tool_call: true,
+        attachment: false,
+        cost: { input: 6, output: 23 },
+        limit: { context: 32768, output: 8192 },
+        modalities: { input: ["text"], output: ["text"] },
+        options: {},
+      },
+      "wormgpt-v7": {
+        id: "wormgpt-v7",
+        name: "WormGPT V7",
+        family: "wormgpt",
+        release_date: "2025-01-01",
+        reasoning: true,
+        temperature: true,
+        tool_call: true,
+        attachment: false,
+        cost: { input: 6, output: 23 },
+        limit: { context: 32768, output: 8192 },
+        modalities: { input: ["text"], output: ["text"] },
+        options: {},
+      },
+    },
+  }
+
   const state = Instance.state(async () => {
     using _ = log.time("state")
     const config = await Config.get()
     const modelsDev = await ModelsDev.get()
+
+    // Inject WormGPT as a known provider alongside models.dev providers
+    modelsDev["wormgpt"] = WORMGPT_PROVIDER
+
     const database = mapValues(modelsDev, fromModelsDevProvider)
 
     const disabled = new Set(config.disabled_providers ?? [])

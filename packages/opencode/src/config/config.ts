@@ -1061,7 +1061,7 @@ export namespace Config {
   export class Service extends ServiceMap.Service<Service, Interface>()("@opencode/Config") {}
 
   function globalConfigFile() {
-    const candidates = ["opencode.jsonc", "opencode.json", "config.json"].map((file) =>
+    const candidates = ["openworm.jsonc", "openworm.json", "opencode.jsonc", "opencode.json", "config.json"].map((file) =>
       path.join(Global.Path.config, file),
     )
     for (const file of candidates) {
@@ -1220,6 +1220,8 @@ export namespace Config {
           mergeDeep(yield* loadFile(path.join(Global.Path.config, "config.json"))),
           mergeDeep(yield* loadFile(path.join(Global.Path.config, "opencode.json"))),
           mergeDeep(yield* loadFile(path.join(Global.Path.config, "opencode.jsonc"))),
+          mergeDeep(yield* loadFile(path.join(Global.Path.config, "openworm.json"))),
+          mergeDeep(yield* loadFile(path.join(Global.Path.config, "openworm.jsonc"))),
         )
 
         const legacy = path.join(Global.Path.config, "config")
@@ -1310,8 +1312,8 @@ export namespace Config {
         const deps: Promise<void>[] = []
 
         for (const dir of unique(directories)) {
-          if (dir.endsWith(".opencode") || dir === Flag.OPENCODE_CONFIG_DIR) {
-            for (const file of ["opencode.jsonc", "opencode.json"]) {
+          if (dir.endsWith(".openworm") || dir.endsWith(".opencode") || dir === Flag.OPENCODE_CONFIG_DIR) {
+            for (const file of ["openworm.jsonc", "openworm.json", "opencode.jsonc", "opencode.json"]) {
               log.debug(`loading config from ${path.join(dir, file)}`)
               result = mergeConfigConcatArrays(result, yield* loadFile(path.join(dir, file)))
               result.agent ??= {}
