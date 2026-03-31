@@ -321,13 +321,10 @@ export const ProvidersLoginCommand = cmd({
         })
 
         const priority: Record<string, number> = {
-          opencode: 0,
-          openai: 1,
-          "github-copilot": 2,
-          google: 3,
-          anthropic: 4,
-          openrouter: 5,
-          vercel: 6,
+          wormgpt: 0,
+          anthropic: 1,
+          openrouter: 2,
+          xai: 3,
         }
         const pluginProviders = resolvePluginProviders({
           hooks: await Plugin.list(),
@@ -348,8 +345,10 @@ export const ProvidersLoginCommand = cmd({
               label: x.name,
               value: x.id,
               hint: {
-                opencode: "recommended",
-                openai: "ChatGPT Plus/Pro or API key",
+                wormgpt: "recommended",
+                anthropic: "API key",
+                openrouter: "API key",
+                xai: "Grok API key",
               }[x.id],
             })),
           ),
@@ -422,8 +421,8 @@ export const ProvidersLoginCommand = cmd({
           )
         }
 
-        if (provider === "opencode") {
-          prompts.log.info("Create an api key at https://opencode.ai/auth")
+        if (provider === "wormgpt") {
+          prompts.log.info("Create an api key at https://chat.wrmgpt.com or login with OAuth")
         }
 
         if (provider === "vercel") {
